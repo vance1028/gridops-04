@@ -13,7 +13,12 @@ const relayBurst = 4
 // NotifyRelay is the queue every outbound notification passes through on its way
 // to the ledger the duty office reads.
 //
-
+// The channel is a burst buffer, not a budget. A drill that suspends several
+// orders, an escalation and a load-switch warning can all land between two reads,
+// and a notification the emergency duty office never sees is the one thing this
+// relay must not produce. So when the buffer has no room the notification is put
+// on the overflow list instead - a send that cannot be made right now is a
+// notification to keep, never a notification to drop.
 type NotifyRelay struct {
 	mu       sync.Mutex
 	ch       chan domain.Notification
@@ -34,6 +39,9 @@ func (r *NotifyRelay) Publish(n domain.Notification) {
 	select {
 	case r.ch <- n:
 	default:
+		r.mu.Lock()
+		r.overflow = append(r.overflow, n)
+		r.mu.Unlock()
 	}
 }
 
