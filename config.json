@@ -1,0 +1,13 @@
+{
+  "server": {
+    "port": 53702
+  },
+  "dispatch": {
+    "escalation_timeout_minutes": 30,
+    "load_switch_timeout_minutes": 15,
+    "check_interval_seconds": 10
+  },
+  "store": {
+    "path": "/tmp/gridops-state.json"
+  }
+}
